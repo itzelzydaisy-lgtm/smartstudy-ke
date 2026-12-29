@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartStudy KE | Made by Elsie Kayler</title>
+<style>
+:root {
+  --bg:#fff5f7; --card:#ffffff; --text:#51434b;
+  --accent:#d985a3; --soft:#f9e3eb; --muted:#927d87;
+  --shadow:0 5px 22px #79536a12;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;transition:.3s;
+}
+button,select,input {font:inherit}
+button {cursor:pointer;border:0;border-radius:14px;padding:10px 14px}
+.layout {display:flex;min-height:100vh}
+.sidebar {
+  width:205px;background:var(--card);padding:22px 14px;
+  box-shadow:var(--shadow);transition:.3s;flex-shrink:0;
+}
+.sidebar.hidden {display:none}
+.logo {text-align:center;margin-bottom:25px}
+.logo .kitty {font-size:38px}
+.logo h3 {margin:5px 0;color:var(--accent)}
+.logo small {color:var(--muted)}
+nav button {
+  width:100%;text-align:left;margin:4px 0;
+  background:transparent;color:var(--text);
+}
+nav button.active,nav button:hover {background:var(--soft)}
+main {padding:25px;width:100%;max-width:1200px;margin:auto}
+.top {display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1 {font-size:27px;margin-bottom:5px}
+p {line-height:1.6}
+.muted {color:var(--muted)}
+.grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px}
+.card {
+ background:var(--card);padding:20px;border-radius:23px;
+ box-shadow:var(--shadow);margin-bottom:15px;
+}
+.card h3 {margin-top:0}
+.big {font-size:30px}
+.primary {background:var(--accent);color:white}
+.soft {background:var(--soft);color:var(--text)}
+input,select {
+ background:var(--bg);border:1px solid var(--soft);
+ border-radius:12px;padding:11px;color:var(--text);max-width:100%;
+}
+input {width:100%;margin:7px 0}
+select {margin:7px 0}
+.subject {border:1px solid var(--soft);padding:13px;border-radius:16px;cursor:pointer}
+.subject:hover {background:var(--soft)}
+.hidden-page {display:none}
+.theme-list {display:flex;flex-wrap:wrap;gap:9px}
+.theme-list button {background:var(--soft);color:var(--text)}
+.lesson {padding:12px;background:var(--bg);border-radius:14px;margin:10px 0}
+footer {text-align:center;padding:25px;color:var(--muted);font-size:12px}
+#timer {font-size:42px;font-weight:bold;margin:20px}
+@media(max-width:650px) {
+ .layout {display:block}
+ .sidebar {width:100%;padding:10px}
+ .logo {display:none}
+ nav {display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+ nav button {font-size:12px;text-align:center;padding:9px 3px}
+ main {padding:16px}
+ h1 {font-size:23px}
+ .top {align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+ <div class="logo">
+  <div class="kitty">🐱</div>
+  <h3>SmartStudy KE</h3>
+  <small>Learn • Plan • Achieve ♡</small>
+ </div>
+ <nav id="nav">
+  <button class="active" onclick="showPage('home',this)">🏡 Home</button>
+  <button onclick="showPage('subjects',this)">📚 Subjects</button>
+  <button onclick="showPage('tutor',this)">🧑‍🏫 Tutor</button>
+  <button onclick="showPage('planner',this)">🗓️ Planner</button>
+  <button onclick="showPage('mood',this)">💗 Mood</button>
+  <button onclick="showPage('timerpage',this)">⏰ Focus</button>
+  <button onclick="showPage('sounds',this)">🎧 Sounds</button>
+  <button onclick="showPage('settings',this)">⚙️ Settings</button>
+ </nav>
+</aside>
+
+<main>
+<div class="top">
+ <div>
+  <h1 id="greeting">Welcome back, lovely! 🌷</h1>
+  <p class="muted">Your little study corner is ready.</p>
+ </div>
+ <button class="soft" onclick="toggleSidebar()">☰</button>
+</div>
+
+<section id="home" class="page">
+ <div class="grid">
+  <div class="card">
+   <div class="big">🌸</div>
+   <h3>Today's reminder</h3>
+   <p>Small steps still move you forward.</p>
+  </div>
+  <div class="card">
+   <div class="big">📖</div>
+   <h3>Your learning journey</h3>
+   <p>Choose a subject and learn something wonderful.</p>
+   <button class="primary" onclick="showPage('subjects')">Explore subjects</button>
+  </div>
+  <div class="card">
+   <div class="big">⏰</div>
+   <h3>Focus time</h3>
+   <p>Take 25 minutes to concentrate on one thing.</p>
+   <button class="soft" onclick="showPage('timerpage')">Start studying</button>
+  </div>
+  <div class="card">
+   <div class="big">💗</div>
+   <h3>How are you feeling?</h3>
+   <p>Check in with yourself. Your wellbeing matters.</p>
+   <button class="soft" onclick="showPage('mood')">Check my mood</button>
+  </div>
+ </div>
+ <div class="card">
+  <h3>🌷 A little encouragement</h3>
+  <p id="quote">You don't have to know everything today. Just keep learning.</p>
+ </div>
+</section>
+
+<section id="subjects" class="page hidden-page">
+ <div class="card">
+  <h2>📚 Your subject bookshelf</h2>
+  <p>Explore Kenyan Junior School learning areas.</p>
+  <label>Choose your grade:</label>
+  <select id="grade" onchange="changeGrade()">
+   <option>Grade 7</option><option>Grade 8</option><option>Grade 9</option>
+  </select>
+  <div class="grid" id="subjectGrid"></div>
+ </div>
+ <div class="card" id="lessonBox">
+  <h3>📖 Your lessons</h3>
+  <p>Select a subject to explore its learning topics.</p>
+ </div>
+</section>
+
+<section id="tutor" class="page hidden-page">
+ <div class="card">
+  <h2>🧑‍🏫 Your study helper</h2>
+  <p>Write a question and practise explaining what you need help with.</p>
+  <input id="question" placeholder="What would you like help understanding?">
+  <button class="primary" onclick="askTutor()">Ask question</button>
+  <div id="answer" class="lesson">Your question will appear here. This starter version does not yet connect to a live AI tutor.</div>
+ </div>
+</section>
+
+<section id="planner" class="page hidden-page">
+ <div class="card">
+  <h2>🗓️ My study planner</h2>
+  <input id="task" placeholder="What do you need to study?">
+  <input id="taskDate" type="date">
+  <button class="primary" onclick="addTask()">Add to planner</button>
+  <div id="taskList"></div>
+ </div>
+</section>
+
+<section id="mood" class="page hidden-page">
+ <div class="card">
+  <h2>💗 How are you today?</h2>
+  <p>Every feeling is allowed here.</p>
+  <div class="theme-list">
+   <button onclick="saveMood('Happy 😊')">Happy 😊</button>
+   <button onclick="saveMood('Calm 🌿')">Calm 🌿</button>
+   <button onclick="saveMood('Tired 🥱')">Tired 🥱</button>
+   <button onclick="saveMood('Sad 🩷')">Sad 🩷</button>
+   <button onclick="saveMood('Frustrated 😣')">Frustrated 😣</button>
+   <button onclick="saveMood('Excited ✨')">Excited ✨</button>
+  </div>
+  <p id="moodResult">Your mood check-in is private on this device.</p>
+ </div>
+</section>
+
+<section id="timerpage" class="page hidden-page">
+ <div class="card" style="text-align:center">
+  <h2>⏰ Focus corner</h2>
+  <p>One little step at a time.</p>
+  <div id="timer">25:00</div>
+  <button class="primary" onclick="startTimer()">Start</button>
+  <button class="soft" onclick="pauseTimer()">Pause</button>
+  <button class="soft" onclick="resetTimer()">Reset</button>
+ </div>
+</section>
+
+<section id="sounds" class="page hidden-page">
+ <div class="card">
+  <h2>🎧 Relaxing corner</h2>
+  <p>Choose a peaceful background sound.</p>
+  <p>Rain, ocean and nature sounds can be added in a future version using suitable audio sources.</p>
+  <p>For now, enjoy a quiet study space. 🌿</p>
+ </div>
+</section>
+
+<section id="settings" class="page hidden-page">
+ <div class="card">
+  <h2>🎀 Choose your study theme</h2>
+  <p>Your theme changes instantly and saves automatically.</p>
+  <div class="theme-list" id="themes"></div>
+ </div>
+ <div class="card">
+  <h3>About your app</h3>
+  <p>SmartStudy KE</p>
+  <p>Made by Elsie Kayler ♡</p>
+  <p>A little Kenyan study corner.</p>
+ </div>
+</section>
+
+<footer>Made with ♡ for learning · SmartStudy KE</footer>
+</main>
+</div>
+
+<script>
+const subjects = [
+"English","Kiswahili","Mathematics","Integrated Science",
+"Social Studies","Agriculture","Pre-Technical Studies",
+"Creative Arts and Sports","Religious Education"
+];
+
+const themes = {
+"Pink Coquette": ["#fff5f7","#ffffff","#51434b","#d985a3","#f9e3eb","🎀"],
+"Soft Academia": ["#f4f0e5","#fffdf5","#514a3e","#829477","#e6eadc","🌿"],
+"Clean Girl": ["#f5f2ed","#ffffff","#514b45","#b7a99a","#eee9e2","🤍"],
+"Pastel Mix": ["#f6f1ff","#ffffff","#51445f","#a58bd1","#eee6fc","🌈"],
+"Strawberry Milk": ["#fff2f0","#ffffff","#61464b","#e88b91","#fbe0df","🍓"],
+"Teddy Bear": ["#f7f0e7","#fffaf2","#5c4a3d","#b18a6b","#eee0d0","🧸"],
+"Lavender Dreams": ["#f6f1ff","#ffffff","#514565","#a995d5","#eee6fb","🪻"],
+"Swan Princess": ["#faf6f3","#ffffff","#594c50","#c69eac","#f1e7eb","🦢"],
+"Matcha": ["#f2f5e9","#ffffff","#465342","#91a579","#e5ecd9","🍵"],
+"Cloud Nine": ["#f0f8ff","#ffffff","#42576c","#83b8dc","#e0f1fc","☁️"],
+"Cherry Pop": ["#fff1f3","#ffffff","#60414a","#c65c75","#f6dce4","🍒"],
+"Seashell": ["#eff8f7","#ffffff","#435c5b","#80b6ae","#dff0ed","🐚"]
+};
+
+function applyTheme(name) {
+ const t=themes[name];
+ ["--bg","--card","--text","--accent","--soft"].forEach((v,i)=>{
+  document.documentElement.style.setProperty(v,t[i]);
+ });
+ localStorage.setItem("ssk-theme",name);
+ document.querySelectorAll("#themes button").forEach(b=>{
+  b.style.outline=b.dataset.name===name?"2px solid var(--accent)":"none";
+ });
+}
+function showPage(id,btn) {
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden-page"));
+ document.getElementById(id).classList.remove("hidden-page");
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.remove("active"));
+ if(btn) btn.classList.add("active");
+}
+function toggleSidebar(){
+ document.getElementById("sidebar").classList.toggle("hidden");
+}
+function changeGrade(){
+ document.getElementById("lessonBox").innerHTML="<h3>📖 Your lessons</h3><p>Choose a learning area to explore its topics.</p>";
+}
+function drawSubjects(){
+ const grid=document.getElementById("subjectGrid");
+ subjects.forEach((s,i)=>{
+  let d=document.createElement("div");
+  d.className="subject";
+  d.innerHTML="<b>"+["📘","📗","📐","🔬","🌍","🌱","🛠️","🎨","📖"][i]+" "+s+"</b>";
+  d.onclick=()=>openSubject(s);
+  grid.appendChild(d);
+ });
+}
+function openSubject(s){
+ document.getElementById("lessonBox").innerHTML=
+ "<h3>📖 "+s+"</h3><p>Grade "+document.getElementById("grade").value.slice(-1)+"</p>"+
+ "<div class='lesson'><b>Learning topics</b><p>Curriculum-aligned lessons will be added here using official KICD curriculum designs.</p></div>"+
+ "<p>Choose a topic to begin learning when lesson content is available.</p>";
+}
+function askTutor(){
+ const q=document.getElementById("question").value.trim();
+ if(!q)return;
+ document.getElementById("answer").textContent=
+ "Your question: "+q+". The live AI tutor is not connected in this version yet. You can add this connection in a later development stage.";
+}
+function addTask(){
+ const task=document.getElementById("task").value.trim();
+ if(!task)return;
+ const tasks=JSON.parse(localStorage.getItem("ssk-tasks")||"[]");
+ tasks.push({task,date:document.getElementById("taskDate").value,done:false});
+ localStorage.setItem("ssk-tasks",JSON.stringify(tasks));
+ document.getElementById("task").value="";
+ drawTasks();
+}
+function drawTasks(){
+ const tasks=JSON.parse(localStorage.getItem("ssk-tasks")||"[]");
+ document.getElementById("taskList").innerHTML="";
+ tasks.forEach((t,i)=>{
+  const row=document.createElement("div");row.className="lesson";
+  const label=document.createElement("label");
+  const cb=document.createElement("input");cb.type="checkbox";cb.checked=t.done;cb.style.width="auto";
+  cb.onchange=()=>{tasks[i].done=cb.checked;localStorage.setItem("ssk-tasks",JSON.stringify(tasks));drawTasks()};
+  label.append(cb,document.createTextNode(" "+t.task+" "+(t.date?"· "+t.date:"")));
+  row.append(label);document.getElementById("taskList").append(row);
+ });
+}
+function saveMood(m){
+ localStorage.setItem("ssk-mood",m);
+ document.getElementById("moodResult").textContent="Today's check-in: "+m+" Remember to be kind to yourself. 💗";
+}
+let seconds=1500,interval=null;
+function updateTimer(){
+ document.getElementById("timer").textContent=
+ String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
+}
+function startTimer(){
+ if(interval)return;
+ interval=setInterval(()=>{
+  if(seconds>0){seconds--;updateTimer()}
+  else{clearInterval(interval);interval=null;alert("Focus session complete! Take a little break. 🌷")}
+ },1000);
+}
+function pauseTimer(){clearInterval(interval);interval=null}
+function resetTimer(){pauseTimer();seconds=1500;updateTimer()}
+
+Object.keys(themes).forEach(name=>{
+ const b=document.createElement("button");
+ b.textContent=themes[name][5]+" "+name;
+ b.dataset.name=name;b.onclick=()=>applyTheme(name);
+ document.getElementById("themes").append(b);
+});
+drawSubjects();drawTasks();updateTimer();
+applyTheme(localStorage.getItem("ssk-theme")||"Pink Coquette");
+if(localStorage.getItem("ssk-mood"))
+ document.getElementById("moodResult").textContent="Today's check-in: "+localStorage.getItem("ssk-mood");
+</script>
+</body>
+</html>
